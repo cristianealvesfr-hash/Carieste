@@ -55,18 +55,26 @@ export function getWhatsAppUrl(customMessage?: string): string {
   return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${text}`;
 }
 
+export interface ProcedureImage {
+  src: string;
+  alt: string;
+  position?: string;
+}
+
 export interface Procedure {
   id: string;
   name: string;
   subtitle: string;
   image: string;
   imageAlt: string;
+  gallery?: ProcedureImage[];
   imageAspect?: string;
   imagePosition?: string;
   showInResults?: boolean;
   description: string;
   highlightsTitle?: string;
   highlights: { label?: string; value: string }[];
+  details?: { label: string; value: string }[];
   whatsappMessage: string;
 }
 
@@ -160,6 +168,53 @@ export const PROCEDURES: Procedure[] = [
     ],
     whatsappMessage:
       "Olá, Dra. Carine! Gostaria de agendar um horário para Skinbooster.",
+  },
+  {
+    id: "laser-nd-yag",
+    name: "Laser Nd:YAG 1064 nm",
+    subtitle: "Tecnologia para todos os fototipos de pele",
+    image: "/images/servico-laser-1.jpg",
+    imageAlt: "Dra. Carine Sena realizando aplicação de Laser Nd:YAG 1064 nm",
+    gallery: [
+      {
+        src: "/images/servico-laser-1.jpg",
+        alt: "Dra. Carine Sena realizando aplicação de Laser Nd:YAG 1064 nm na clínica",
+        position: "object-center",
+      },
+      {
+        src: "/images/servico-laser-2.jpg",
+        alt: "Detalhe da aplicação de Laser Nd:YAG 1064 nm na face",
+        position: "object-center",
+      },
+    ],
+    imageAspect: "aspect-[4/5]",
+    imagePosition: "object-center",
+    showInResults: false,
+    description:
+      "O Laser Nd:YAG 1064 nm é um tratamento tecnológico que pode auxiliar no estímulo de colágeno, na melhora da firmeza, textura e qualidade da pele. Pode ser usado em todos os fototipos de pele.",
+    highlightsTitle: "Benefícios",
+    highlights: [
+      { value: "Clareamento de manchas e melasma." },
+      { value: "Estímulo de colágeno." },
+      { value: "Melhora da textura e firmeza." },
+      { value: "Suavização de linhas finas." },
+      { value: "Melhora da aparência da pele." },
+      { value: "Auxílio no rejuvenescimento facial." },
+    ],
+    details: [
+      {
+        label: "Indicação",
+        value:
+          "Para quem deseja cuidar da pele, melhorar sua aparência e investir em um tratamento de rejuvenescimento.",
+      },
+      {
+        label: "Resultados",
+        value:
+          "Progressivos, com evolução ao longo das sessões e duração variável de acordo com cada paciente.",
+      },
+    ],
+    whatsappMessage:
+      "Olá, Dra. Carine! Gostaria de agendar um horário para Laser Nd:YAG 1064 nm.",
   },
 ];
 

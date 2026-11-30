@@ -57,7 +57,7 @@ export function TermsOfUse() {
               <p className="mt-3">
                 Todo o conteúdo divulgado neste site, incluindo descrições sobre Botox,
                 Bioestimulador de Colágeno, Preenchimento Labial, Microagulhamento, Skinbooster,
-                fotos de resultados e orientações gerais, possui{" "}
+                Laser Nd:YAG 1064 nm, fotos de resultados e orientações gerais, possui{" "}
                 <strong>caráter exclusivamente educacional e informativo</strong>.
               </p>
               <p className="mt-3 rounded-2xl border border-dourado/40 bg-champagne/30 p-4 text-sm font-medium">

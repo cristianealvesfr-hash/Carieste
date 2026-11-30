@@ -7,6 +7,7 @@ const MARQUEE_ITEMS = [
   "Preenchimento Labial",
   "Microagulhamento",
   "Skinbooster",
+  "Laser Nd:YAG 1064 nm",
   "Agende seu horário",
 ];
 

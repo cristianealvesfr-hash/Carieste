@@ -1,6 +1,133 @@
-import { CheckCircle2 } from "lucide-react";
-import { PROCEDURES, getWhatsAppUrl } from "../config/site";
+import { useEffect, useRef, useState } from "react";
+import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import { PROCEDURES, getWhatsAppUrl, type Procedure } from "../config/site";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+
+function ProcedureMedia({ proc }: { proc: Procedure }) {
+  const images =
+    proc.gallery && proc.gallery.length > 0
+      ? proc.gallery
+      : [{ src: proc.image, alt: proc.imageAlt, position: proc.imagePosition }];
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const hasGallery = images.length > 1;
+
+  useEffect(() => {
+    if (!hasGallery || paused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % images.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [hasGallery, paused, images.length]);
+
+  const goPrev = () => {
+    setPaused(true);
+    setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const goNext = () => {
+    setPaused(true);
+    setActiveIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!hasGallery) return;
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!hasGallery || touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const diff = touchStartX.current - endX;
+    if (Math.abs(diff) > 35) {
+      if (diff > 0) goNext();
+      else goPrev();
+    }
+    touchStartX.current = null;
+  };
+
+  return (
+    <div
+      className={`${proc.imageAspect || "aspect-[4/3]"} relative w-full overflow-hidden bg-champagne`}
+      onMouseEnter={() => hasGallery && setPaused(true)}
+      onMouseLeave={() => hasGallery && setPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {images.map((img, idx) => (
+        <img
+          key={img.src}
+          src={img.src}
+          alt={img.alt}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+            img.position || proc.imagePosition || "object-center"
+          } ${idx === activeIndex ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          loading="lazy"
+        />
+      ))}
+
+      {hasGallery && (
+        <>
+          {/* Setas discretas para alternar entre as fotos */}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label={`Foto anterior de ${proc.name}`}
+            className="absolute left-3 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/85 text-marrom-profundo shadow-md backdrop-blur-sm transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-marrom"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label={`Próxima foto de ${proc.name}`}
+            className="absolute right-3 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/85 text-marrom-profundo shadow-md backdrop-blur-sm transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-marrom"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+
+          {/* Miniaturas interativas no canto inferior direito mostrando as 2 fotos */}
+          <div
+            role="group"
+            aria-label={`Selecionar foto de ${proc.name}`}
+            className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-xl bg-marrom-profundo/60 p-1.5 backdrop-blur-sm"
+          >
+            {images.map((img, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={img.src}
+                  type="button"
+                  onClick={() => {
+                    setPaused(true);
+                    setActiveIndex(idx);
+                  }}
+                  aria-label={`Ver foto ${idx + 1} de ${proc.name}`}
+                  aria-pressed={isActive}
+                  className={`relative h-12 w-10 overflow-hidden rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    isActive
+                      ? "ring-2 ring-white scale-100 opacity-100"
+                      : "opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={img.src}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function Procedures() {
   return (
@@ -21,16 +148,7 @@ export function Procedures() {
               key={proc.id}
               className="flex w-full flex-col overflow-hidden rounded-2xl border border-dourado/60 bg-white transition-shadow hover:shadow-lg hover:shadow-marrom/10 md:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]"
             >
-              <div
-                className={`${proc.imageAspect || "aspect-[4/3]"} w-full overflow-hidden bg-champagne`}
-              >
-                <img
-                  src={proc.image}
-                  alt={proc.imageAlt}
-                  className={`h-full w-full object-cover ${proc.imagePosition || "object-center"}`}
-                  loading="lazy"
-                />
-              </div>
+              <ProcedureMedia proc={proc} />
 
               <div className="flex flex-1 flex-col p-7">
                 <h3 className="text-2xl font-bold text-marrom-profundo">{proc.name}</h3>
@@ -69,6 +187,19 @@ export function Procedures() {
                     ))}
                   </ul>
                 </div>
+
+                {proc.details && proc.details.length > 0 && (
+                  <div className="mt-5 space-y-2.5 rounded-xl border border-dourado/40 bg-porcelana/70 p-4 text-sm leading-relaxed text-marrom-profundo/85">
+                    {proc.details.map((detail) => (
+                      <p key={detail.label}>
+                        <strong className="font-semibold text-marrom-profundo">
+                          {detail.label}:
+                        </strong>{" "}
+                        {detail.value}
+                      </p>
+                    ))}
+                  </div>
+                )}
 
                 <div className="mt-auto pt-8">
                   <a
